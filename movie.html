@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Movie Details — MovieBuzz</title>
+  <title>Movie Details &amp; Showtimes — CinePulse</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -12,6 +12,7 @@
   />
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/movie.css" />
 </head>
 <body data-page="movie">
   <header class="site-header" id="siteHeader"></header>
@@ -19,48 +20,89 @@
   <main class="container main-content">
     <div id="stepBarMount"></div>
 
-    <section class="card placeholder-card" id="moviePlaceholderCard">
-      <p class="hero-badge">Day 1 Foundation Preview</p>
-      <h1 class="section-title" id="placeholderMovieTitle">Loading Movie...</h1>
-      <p class="hero-subtitle" id="placeholderMovieMeta"></p>
-      <p id="placeholderMovieSynopsis" class="placeholder-copy"></p>
-      <p class="notice-text">
-        Full theatre and showtime selection will be implemented on Day 2 in <code>js/movie.js</code>.
+    <section id="invalidMovieAlert" class="card error-card hidden" role="alert">
+      <h1 class="section-title">Movie Not Found</h1>
+      <p id="invalidMovieMessage" class="placeholder-copy">
+        The requested movie ID is missing or invalid. Please return to the homepage to choose a movie.
       </p>
       <div class="action-row">
-        <a href="index.html" class="btn btn-secondary">Back to Movies</a>
+        <a href="index.html" class="btn btn-primary">Back to Movies</a>
       </div>
     </section>
+
+    <div id="movieBookingContent" class="hidden">
+      <section class="movie-detail-hero" aria-labelledby="movieDetailTitle">
+        <div class="detail-poster-box">
+          <img id="movieDetailPoster" src="" alt="" class="detail-poster-img" />
+        </div>
+
+        <div class="detail-info-box">
+          <div class="detail-badges">
+            <span class="detail-pill genre-pill" id="movieDetailGenre"></span>
+            <span class="detail-pill cert-pill" id="movieDetailCert"></span>
+            <span class="detail-pill rating-pill" id="movieDetailRating"></span>
+          </div>
+
+          <h1 id="movieDetailTitle" class="detail-title"></h1>
+
+          <div class="detail-meta-row" id="movieDetailMeta"></div>
+
+          <p id="movieDetailDescription" class="detail-description"></p>
+
+          <p class="demo-note">
+            Demonstration data: Theatres, dates, and showtimes shown below are sample entries for project testing rather than live cinema schedules.
+          </p>
+        </div>
+      </section>
+
+      <section class="selection-block" aria-labelledby="dateSelectorHeading">
+        <div class="selection-header">
+          <h2 id="dateSelectorHeading" class="selection-title">Select Date (Next 7 Days)</h2>
+          <span class="selection-hint">Past dates are unavailable</span>
+        </div>
+        <div id="dateSelectorList" class="date-grid" role="group" aria-label="Select a show date"></div>
+      </section>
+
+      <section class="selection-block" aria-labelledby="theatresHeading">
+        <div class="selection-header">
+          <h2 id="theatresHeading" class="selection-title">Select Theatre &amp; Showtime</h2>
+          <span class="selection-hint">Choose one theatre and one showtime</span>
+        </div>
+        <div id="theatresList" class="theatres-list"></div>
+      </section>
+
+      <section class="selection-summary-bar" aria-live="polite">
+        <div class="summary-details">
+          <div class="summary-item">
+            <span class="summary-label">Movie</span>
+            <strong id="summaryMovieText">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Date</span>
+            <strong id="summaryDateText">Not selected</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Theatre</span>
+            <strong id="summaryTheatreText">Not selected</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Showtime</span>
+            <strong id="summaryShowtimeText">Not selected</strong>
+          </div>
+          <p id="selectionValidationHint" class="validation-note">
+            Select a date, theatre, and showtime to continue.
+          </p>
+        </div>
+
+        <button type="button" id="continueToSeatsBtn" class="btn btn-primary" disabled>
+          Continue to Seat Selection
+        </button>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer" id="siteFooter"></footer>
 
-  <script type="module">
-    import { renderNavbar, renderStepIndicator } from "./js/navigation.js";
-    import { MOVIES, getMovieById } from "./js/data.js";
-    import { updateBookingState } from "./js/state.js";
-
-    renderNavbar("movie");
-    renderStepIndicator(1);
-
-    const params = new URLSearchParams(window.location.search);
-    const movieId = params.get("id") || MOVIES[0]?.id;
-    const movie = getMovieById(movieId) || MOVIES[0];
-
-    const titleEl = document.getElementById("placeholderMovieTitle");
-    const metaEl = document.getElementById("placeholderMovieMeta");
-    const synopsisEl = document.getElementById("placeholderMovieSynopsis");
-
-    if (movie) {
-      updateBookingState({ movieId: movie.id });
-      document.title = `${movie.title} — CinePulse`;
-      titleEl.textContent = movie.title;
-      metaEl.textContent = `${movie.genre} • ${movie.rating} • ${movie.durationMins} mins • ${movie.language}`;
-      synopsisEl.textContent = movie.synopsis;
-    } else {
-      titleEl.textContent = "Movie Not Found";
-      metaEl.textContent = "Please return to the homepage and select a movie.";
-    }
-  </script>
+  <script type="module" src="js/movie.js"></script>
 </body>
 </html>

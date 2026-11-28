@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seat Selection (Day 3) — CinePulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="seats">
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="container main-content">
+    <div id="stepBarMount"></div>
+
+    <section class="card placeholder-card" aria-labelledby="seatsPlaceholderTitle">
+      <span class="hero-badge">Scheduled for Day 3</span>
+      <h1 id="seatsPlaceholderTitle" class="section-title">Interactive Seat Selection</h1>
+      <p id="seatsStateSummary" class="placeholder-copy"></p>
+      <p class="notice-text">
+        The interactive cinema seating grid, seat categories, and dynamic price calculation will be built on Day 3.
+      </p>
+      <div class="action-row">
+        <a href="movie.html" id="backToMovieLink" class="btn btn-secondary">Back to Showtimes</a>
+        <a href="index.html" class="btn btn-primary">Browse Movies</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script type="module">
+    import {
+      renderNavbar,
+      renderStepIndicator,
+      renderFooter,
+      validateNavigationStep
+    } from "./js/navigation.js";
+    import { getBookingState } from "./js/state.js";
+    import { getMovieById, getTheatreById } from "./js/data.js";
+
+    renderNavbar("seats");
+    renderStepIndicator(2);
+    renderFooter();
+
+    const state = getBookingState();
+    const check = validateNavigationStep("seats", state);
+    const summaryEl = document.getElementById("seatsStateSummary");
+    const backLink = document.getElementById("backToMovieLink");
+
+    if (backLink && state.movieId) {
+      backLink.href = `movie.html?id=${encodeURIComponent(state.movieId)}`;
+    }
+
+    if (!check.allowed) {
+      summaryEl.textContent = `${check.reason} (Target step: ${check.redirectTo})`;
+    } else {
+      const movie = getMovieById(state.movieId);
+      const theatre = getTheatreById(state.theatreId);
+      summaryEl.textContent = `Confirmed show selection: ${movie?.title || state.movieId} at ${theatre?.name || state.theatreId} on ${state.date} (${state.showtime}).`;
+    }
+  </script>
+</body>
+</html>
