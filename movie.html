@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Details — MovieBuzz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="movie">
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="container main-content">
+    <div id="stepBarMount"></div>
+
+    <section class="card placeholder-card" id="moviePlaceholderCard">
+      <p class="hero-badge">Day 1 Foundation Preview</p>
+      <h1 class="section-title" id="placeholderMovieTitle">Loading Movie...</h1>
+      <p class="hero-subtitle" id="placeholderMovieMeta"></p>
+      <p id="placeholderMovieSynopsis" class="placeholder-copy"></p>
+      <p class="notice-text">
+        Full theatre and showtime selection will be implemented on Day 2 in <code>js/movie.js</code>.
+      </p>
+      <div class="action-row">
+        <a href="index.html" class="btn btn-secondary">Back to Movies</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script type="module">
+    import { renderNavbar, renderStepIndicator } from "./js/navigation.js";
+    import { MOVIES, getMovieById } from "./js/data.js";
+    import { updateBookingState } from "./js/state.js";
+
+    renderNavbar("movie");
+    renderStepIndicator(1);
+
+    const params = new URLSearchParams(window.location.search);
+    const movieId = params.get("id") || MOVIES[0]?.id;
+    const movie = getMovieById(movieId) || MOVIES[0];
+
+    const titleEl = document.getElementById("placeholderMovieTitle");
+    const metaEl = document.getElementById("placeholderMovieMeta");
+    const synopsisEl = document.getElementById("placeholderMovieSynopsis");
+
+    if (movie) {
+      updateBookingState({ movieId: movie.id });
+      document.title = `${movie.title} — CinePulse`;
+      titleEl.textContent = movie.title;
+      metaEl.textContent = `${movie.genre} • ${movie.rating} • ${movie.durationMins} mins • ${movie.language}`;
+      synopsisEl.textContent = movie.synopsis;
+    } else {
+      titleEl.textContent = "Movie Not Found";
+      metaEl.textContent = "Please return to the homepage and select a movie.";
+    }
+  </script>
+</body>
+</html>

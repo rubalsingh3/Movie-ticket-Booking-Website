@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MovieBuzz - Movie Ticket Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body data-page="home">
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="container main-content">
+    <section class="hero-section" aria-labelledby="heroTitle">
+      <div class="hero-content">
+        <span class="hero-badge">Now Showing • Instant Seat Selection</span>
+        <h1 id="heroTitle" class="hero-title">
+          Book Your Next Big Screen Experience
+        </h1>
+        <p class="hero-subtitle">
+          Explore current releases across top theatres, pick your preferred seats, and get an instant digital pass.
+        </p>
+
+        <form class="filter-bar" id="movieFilterForm" role="search" aria-label="Search and filter movies">
+          <div class="input-group search-group">
+            <label for="movieSearchInput" class="sr-only">Search movies by title</label>
+            <input
+              type="search"
+              id="movieSearchInput"
+              class="form-control"
+              placeholder="Search movies by title..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="input-group genre-group">
+            <label for="genreFilterSelect" class="sr-only">Filter by genre</label>
+            <select id="genreFilterSelect" class="form-control">
+              <option value="ALL">All Genres</option>
+            </select>
+          </div>
+
+          <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+            Reset
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="movies-section" aria-labelledby="moviesHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="moviesHeading" class="section-title">Now Showing</h2>
+          <p class="section-meta" id="movieCountLabel">Showing movies</p>
+        </div>
+      </div>
+
+      <div id="moviesGrid" class="movies-grid" aria-live="polite"></div>
+
+      <div id="emptyMoviesState" class="empty-state hidden">
+        <h3>No matching movies found</h3>
+        <p>Try a different search keyword or switch back to All Genres.</p>
+        <button type="button" id="clearEmptyFiltersBtn" class="btn btn-primary">
+          Show All Movies
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
