@@ -1,8 +1,10 @@
 import {
   FALLBACK_POSTER_SVG,
+  formatMovieRating,
   getMovieById,
   getTheatresForMovie,
-  getTheatreById
+  getTheatreById,
+  isMovieComingSoon
 } from "./data.js";
 import {
   getBookingState,
@@ -64,9 +66,13 @@ function renderMovieDetails(movie) {
   const descEl = document.getElementById("movieDetailDescription");
 
   const durationValue = movie.duration ?? movie.durationMins ?? 0;
-  const ratingValue = movie.rating ?? movie.imdbScore ?? "N/A";
+  const ratingText = formatMovieRating(movie);
   const certificationValue = movie.certification ?? "UA 13+";
   const descriptionValue = movie.description ?? movie.synopsis ?? "";
+  const genreText =
+    Array.isArray(movie.genres) && movie.genres.length > 0
+      ? movie.genres.join(", ")
+      : movie.genre;
 
   document.title = `${movie.title} — Showtimes | CinePulse`;
 
@@ -79,16 +85,20 @@ function renderMovieDetails(movie) {
   }
 
   if (titleEl) titleEl.textContent = movie.title;
-  if (genreEl) genreEl.textContent = movie.genre;
+  if (genreEl) genreEl.textContent = genreText;
   if (certEl) certEl.textContent = certificationValue;
-  if (ratingEl) ratingEl.textContent = `★ ${ratingValue} / 10`;
+  if (ratingEl) ratingEl.textContent = ratingText;
   if (descEl) descEl.textContent = descriptionValue;
 
   if (metaEl) {
-    const castText = Array.isArray(movie.cast) && movie.cast.length > 0
-      ? `Cast: ${movie.cast.join(", ")}`
-      : "";
+    const availabilityText = movie.availability || (isMovieComingSoon(movie) ? "Coming Soon" : "Now Showing");
+    const castText =
+      Array.isArray(movie.cast) && movie.cast.length > 0
+        ? `Cast: ${movie.cast.join(", ")}`
+        : "";
     metaEl.innerHTML = `
+      <span><strong>Status:</strong> ${availabilityText}</span>
+      <span>•</span>
       <span><strong>Duration:</strong> ${durationValue} mins</span>
       <span>•</span>
       <span><strong>Language:</strong> ${movie.language}</span>
@@ -97,7 +107,7 @@ function renderMovieDetails(movie) {
   }
 }
 
-function renderDateSelector(container, days, activeDate, onSelectDate) {
+function renderDateSelector(container, days, activeDate, disabled, onSelectDate) {
   if (!container) return;
   container.innerHTML = "";
 
@@ -105,7 +115,7 @@ function renderDateSelector(container, days, activeDate, onSelectDate) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "date-btn";
-    btn.disabled = Boolean(day.isPast);
+    btn.disabled = disabled || Boolean(day.isPast);
     btn.setAttribute("aria-pressed", String(day.iso === activeDate));
 
     if (day.iso === activeDate) {
@@ -119,7 +129,7 @@ function renderDateSelector(container, days, activeDate, onSelectDate) {
     `;
 
     btn.addEventListener("click", () => {
-      if (day.isPast) return;
+      if (day.isPast || disabled) return;
       onSelectDate(day.iso);
     });
 
@@ -132,11 +142,21 @@ function renderTheatresAndShowtimes(
   theatres,
   selectedTheatreId,
   selectedShowtime,
+  comingSoon,
   onSelectTheatre,
   onSelectShowtime
 ) {
   if (!container) return;
   container.innerHTML = "";
+
+  if (comingSoon) {
+    container.innerHTML = `
+      <div class="card">
+        <p class="placeholder-copy">This title is marked <strong>Coming Soon</strong> in the sample catalog and is not open for showtime or seat booking yet.</p>
+      </div>
+    `;
+    return;
+  }
 
   if (!Array.isArray(theatres) || theatres.length === 0) {
     container.innerHTML = `
@@ -152,9 +172,10 @@ function renderTheatresAndShowtimes(
     const card = document.createElement("article");
     card.className = `theatre-card${isTheatreSelected ? " has-selected-show" : ""}`;
 
-    const formats = Array.isArray(theatre.formats) && theatre.formats.length > 0
-      ? theatre.formats
-      : [theatre.screenType || "2D"];
+    const formats =
+      Array.isArray(theatre.formats) && theatre.formats.length > 0
+        ? theatre.formats
+        : [theatre.screenType || "2D"];
 
     const formatsHtml = formats
       .map((fmt) => `<span class="format-badge">${fmt}</span>`)
@@ -216,6 +237,13 @@ function validateShowSelection(movie, state, validDateIsos, validTheatres) {
     return {
       valid: false,
       message: "Selected movie does not match the current page."
+    };
+  }
+
+  if (isMovieComingSoon(movie)) {
+    return {
+      valid: false,
+      message: "Booking is unavailable while this movie is marked Coming Soon."
     };
   }
 
@@ -324,6 +352,7 @@ function initMoviePage() {
       ? resetBookingForMovie(movie.id)
       : updateBookingState({ movieId: movie.id });
 
+  const comingSoon = isMovieComingSoon(movie);
   const days = getNextSevenDays();
   const validDateIsos = new Set(days.filter((d) => !d.isPast).map((d) => d.iso));
   const theatres = getTheatresForMovie(movie.id);
@@ -349,8 +378,8 @@ function initMoviePage() {
   const continueBtn = document.getElementById("continueToSeatsBtn");
 
   const refreshInteractiveSections = () => {
-    renderDateSelector(dateContainer, days, state.date, (chosenIso) => {
-      if (!validDateIsos.has(chosenIso)) return;
+    renderDateSelector(dateContainer, days, state.date, comingSoon, (chosenIso) => {
+      if (comingSoon || !validDateIsos.has(chosenIso)) return;
       state = updateBookingState({ date: chosenIso });
       refreshInteractiveSections();
     });
@@ -360,11 +389,14 @@ function initMoviePage() {
       theatres,
       state.theatreId,
       state.showtime,
+      comingSoon,
       (chosenTheatreId) => {
+        if (comingSoon) return;
         state = updateBookingState({ theatreId: chosenTheatreId });
         refreshInteractiveSections();
       },
       (chosenTheatreId, chosenShowtime) => {
+        if (comingSoon) return;
         state = updateBookingState({
           theatreId: chosenTheatreId,
           showtime: chosenShowtime

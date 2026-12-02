@@ -47,7 +47,9 @@ function normalizeBookingState(rawState) {
     return initial;
   }
 
-  const seats = Array.isArray(rawState.selectedSeats) ? [...rawState.selectedSeats] : [];
+  const seats = Array.isArray(rawState.selectedSeats)
+    ? [...new Set(rawState.selectedSeats)]
+    : [];
 
   return {
     movieId: rawState.movieId ?? null,
@@ -71,13 +73,6 @@ function clearCheckoutFields(state) {
   };
 }
 
-/**
- * Centralized cascading reset when a booking dimension changes.
- * - "movie": resets theatreId, date, showtime, seats, and checkout info
- * - "theatre": resets showtime, seats, and checkout info
- * - "date": resets showtime, seats, and checkout info
- * - "showtime": resets seats and checkout info
- */
 export function applyCascadingInvalidation(baseState, changeLevel) {
   let next = normalizeBookingState(baseState);
 

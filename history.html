@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — Silver Screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/history.css" />
+</head>
+<body data-page="history">
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="container main-content">
+    <section class="history-header-card">
+      <div>
+        <span class="hero-badge">LocalStorage Booking History</span>
+        <h1 class="section-title">My Bookings</h1>
+        <p id="historyCountText" class="section-meta">Loading bookings...</p>
+      </div>
+      <a href="index.html" class="btn btn-primary">Book New Ticket</a>
+    </section>
+
+    <div id="historyFeedbackBanner" class="history-feedback hidden" role="status" aria-live="polite"></div>
+
+    <div id="historyEmptyState" class="card hidden">
+      <h2>No Bookings Yet</h2>
+      <p class="placeholder-copy">
+        Your completed demonstration bookings in this browser will appear here with ticket view, print, and cancellation options.
+      </p>
+      <div class="action-row">
+        <a href="index.html" class="btn btn-primary">Explore Movies</a>
+      </div>
+    </div>
+
+    <section id="bookingsHistoryList" class="bookings-list" aria-label="Previous bookings"></section>
+  </main>
+
+  <!-- Cancellation Confirmation Modal -->
+  <div id="historyCancelModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-card">
+      <h2 id="historyModalTitle" class="modal-title">Cancel This Booking?</h2>
+      <p class="modal-body-text">
+        The booking record will stay in your history with status <strong>CANCELLED</strong>, and its seats will be released for this show if no other confirmed booking occupies them. Cancellation and refunds are simulated only.
+      </p>
+      <p id="historyModalDetails" class="modal-ref"></p>
+      <div class="modal-actions">
+        <button type="button" id="historyDismissModalBtn" class="btn btn-secondary">Keep Booking</button>
+        <button type="button" id="historyConfirmCancelBtn" class="btn btn-danger">Confirm Cancellation</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script type="module" src="js/history.js"></script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 import { getBookingState } from "./state.js";
-import { BRAND_CONFIG, getMovieById, getTheatresForMovie } from "./data.js";
+import {
+  BRAND_CONFIG,
+  getMovieById,
+  getTheatresForMovie,
+  isMovieComingSoon
+} from "./data.js";
 
 const NAV_ITEMS = [
   { key: "home", label: "Movies", href: "index.html" },
@@ -34,8 +39,12 @@ export function renderNavbar(activeKey = "home", headerId = "siteHeader") {
   headerEl.innerHTML = `
     <nav class="container navbar" aria-label="Primary Navigation">
       <a href="index.html" class="brand-logo">
-        <span class="brand-mark" aria-hidden="true">${BRAND_CONFIG.shortMark}</span>
-        <span>${BRAND_CONFIG.name}</span>
+        <img
+          src="${BRAND_CONFIG.logoSrc}"
+          alt="${BRAND_CONFIG.logoAlt}"
+          class="brand-logo-img"
+        />
+        <span class="brand-name-text">${BRAND_CONFIG.name}</span>
       </a>
       <ul class="nav-links">${linksHtml}</ul>
     </nav>
@@ -88,6 +97,14 @@ export function validateNavigationStep(targetPage, providedState = null) {
         allowed: false,
         reason: "Please select a valid movie first.",
         redirectTo: "index.html"
+      };
+    }
+
+    if (isMovieComingSoon(movie)) {
+      return {
+        allowed: false,
+        reason: `${movie.title} is marked Coming Soon and is not available for booking yet.`,
+        redirectTo: `movie.html?id=${encodeURIComponent(movie.id)}`
       };
     }
 

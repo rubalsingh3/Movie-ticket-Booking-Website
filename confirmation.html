@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Ticket &amp; Confirmation — Silver Screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/confirmation.css" />
+</head>
+<body data-page="confirmation">
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="container main-content">
+    <div id="stepBarMount"></div>
+
+    <section id="noBookingErrorCard" class="card error-card hidden" role="alert">
+      <h1 class="section-title">Ticket Not Found</h1>
+      <p id="noBookingErrorMessage" class="placeholder-copy">
+        No matching booking record was found in this browser.
+      </p>
+      <div class="action-row">
+        <a href="history.html" class="btn btn-primary">Go to My Bookings</a>
+        <a href="index.html" class="btn btn-secondary">Browse Movies</a>
+      </div>
+    </section>
+
+    <div id="confirmationContent" class="hidden">
+      <div id="confirmationBanner" class="confirmation-banner no-print" role="status" aria-live="polite">
+        <span class="banner-dot" aria-hidden="true"></span>
+        <div>
+          <strong id="confirmationBannerTitle">Booking Confirmed</strong>
+          <p id="confirmationBannerSub" class="banner-sub"></p>
+        </div>
+      </div>
+
+      <div class="ticket-toolbar no-print">
+        <button type="button" id="printTicketBtn" class="btn btn-primary">Print Ticket</button>
+        <button type="button" id="cancelTicketBtn" class="btn btn-danger">Cancel Booking</button>
+        <a href="history.html" class="btn btn-secondary">All Bookings</a>
+        <a href="index.html" class="btn btn-secondary">Book Another Movie</a>
+      </div>
+
+      <article class="cinema-ticket" id="printableTicket" aria-label="Digital Movie Ticket">
+        <div class="ticket-main">
+          <div class="ticket-top-bar">
+            <div class="ticket-brand">
+              <img
+                src="assets/silver-screen.jpg"
+                alt="Silver Screen logo"
+                class="ticket-logo-img"
+              />
+              <div>
+                <div class="ticket-brand-name" id="ticketBrandTitle">Silver Screen E-Pass</div>
+                <div class="ticket-ref-code" id="ticketBookingId"></div>
+              </div>
+            </div>
+            <span id="ticketStatusBadge" class="ticket-status-badge">CONFIRMED</span>
+          </div>
+
+          <div class="ticket-body-grid">
+            <div class="ticket-poster-frame">
+              <img id="ticketMoviePoster" src="" alt="" class="ticket-poster-img" />
+            </div>
+
+            <div class="ticket-details-col">
+              <h1 id="ticketMovieTitle" class="ticket-movie-title"></h1>
+              <p id="ticketMovieMeta" class="ticket-movie-meta"></p>
+
+              <dl class="ticket-info-grid">
+                <div class="ticket-info-cell">
+                  <dt>Theatre</dt>
+                  <dd id="ticketTheatreName"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Location</dt>
+                  <dd id="ticketTheatreLocation"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Date</dt>
+                  <dd id="ticketDateText"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Showtime</dt>
+                  <dd id="ticketShowtimeText"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Seats</dt>
+                  <dd id="ticketSeatsText"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Seat Categories</dt>
+                  <dd id="ticketCategoriesText"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Customer Name</dt>
+                  <dd id="ticketCustomerName"></dd>
+                </div>
+                <div class="ticket-info-cell">
+                  <dt>Payment &amp; Amount</dt>
+                  <dd id="ticketPaymentSummary"></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="ticket-footer-note">
+            <span>Demo e-ticket for academic evaluation only. Simulated payment &amp; local browser storage.</span>
+            <span id="ticketPaymentStatusText"></span>
+          </div>
+        </div>
+
+        <aside class="ticket-qr-stub" aria-label="Booking QR Code">
+          <div class="qr-stub-title">Scan Reference</div>
+          <div class="qr-canvas-box">
+            <canvas id="ticketQrCanvas" width="168" height="168" aria-label="Booking reference QR code"></canvas>
+            <p id="qrFallbackMessage" class="qr-fallback hidden"></p>
+          </div>
+          <div class="qr-caption" id="ticketQrIdLabel"></div>
+          <div class="qr-sub-caption">Contains booking ref &amp; show info only</div>
+        </aside>
+      </article>
+    </div>
+  </main>
+
+  <div id="cancelModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="modal-card">
+      <h2 id="cancelModalTitle" class="modal-title">Cancel Simulated Booking?</h2>
+      <p class="modal-body-text">
+        This cancels the booking record in your browser's LocalStorage and releases its seats for this show if no other confirmed booking holds them. This is a simulated cancellation—no real cinema reservation or financial refund exists.
+      </p>
+      <p id="cancelModalBookingRef" class="modal-ref"></p>
+      <div class="modal-actions">
+        <button type="button" id="dismissCancelModalBtn" class="btn btn-secondary">Keep Booking</button>
+        <button type="button" id="confirmCancelBookingBtn" class="btn btn-danger">Confirm Cancellation</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script type="module" src="js/confirmation.js"></script>
+</body>
+</html>

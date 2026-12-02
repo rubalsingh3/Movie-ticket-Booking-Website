@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout &amp; Payment — Silver Screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/checkout.css" />
+</head>
+<body data-page="checkout">
+  <header class="site-header" id="siteHeader"></header>
+
+  <main class="container main-content">
+    <div id="stepBarMount"></div>
+
+    <section id="checkoutGuardCard" class="card error-card hidden" role="alert">
+      <h1 class="section-title">Cannot Proceed to Checkout</h1>
+      <p id="checkoutGuardMessage" class="placeholder-copy">
+        Your booking selection is incomplete or invalid. Please complete movie, showtime, and seat selection first.
+      </p>
+      <div class="action-row">
+        <a href="seats.html" id="checkoutGuardActionLink" class="btn btn-primary">Return to Previous Step</a>
+        <a href="index.html" class="btn btn-secondary">Browse Movies</a>
+      </div>
+    </section>
+
+    <div id="checkoutWorkspace" class="checkout-layout hidden">
+      <div class="checkout-forms-column">
+        <section class="checkout-card" aria-labelledby="customerFormHeading">
+          <div class="card-header-row">
+            <div>
+              <span class="hero-badge">Step 3 • Customer Details</span>
+              <h1 id="customerFormHeading" class="checkout-heading">Customer Information</h1>
+            </div>
+            <span id="formValidityBadge" class="status-pill status-pending">Details Required</span>
+          </div>
+
+          <form id="customerCheckoutForm" novalidate>
+            <div class="field-group">
+              <label for="customerFullName" class="field-label">
+                Full Name <span class="req-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="customerFullName"
+                name="fullName"
+                class="form-control"
+                placeholder="e.g., Aarav Sharma"
+                minlength="2"
+                maxlength="80"
+                autocomplete="name"
+                required
+                aria-describedby="fullNameError"
+              />
+              <p id="fullNameError" class="error-text hidden" role="alert"></p>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="customerEmail" class="field-label">
+                  Email Address <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="customerEmail"
+                  name="email"
+                  class="form-control"
+                  placeholder="e.g., aarav.sharma@example.com"
+                  maxlength="120"
+                  autocomplete="email"
+                  required
+                  aria-describedby="emailError"
+                />
+                <p id="emailError" class="error-text hidden" role="alert"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="customerMobile" class="field-label">
+                  Mobile Number (10-digit Indian) <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="customerMobile"
+                  name="mobile"
+                  class="form-control"
+                  placeholder="e.g., 9876543210"
+                  inputmode="numeric"
+                  maxlength="15"
+                  autocomplete="tel-national"
+                  required
+                  aria-describedby="mobileError"
+                />
+                <p id="mobileError" class="error-text hidden" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="bookingNote" class="field-label">
+                Additional Booking Note <span class="optional-tag">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                id="bookingNote"
+                name="bookingNote"
+                class="form-control"
+                placeholder="Optional preference (e.g., aisle seat preference)"
+                maxlength="140"
+              />
+            </div>
+          </form>
+        </section>
+
+        <section class="checkout-card" aria-labelledby="paymentSectionHeading">
+          <div class="card-header-row">
+            <div>
+              <span class="hero-badge">Simulated Payment Only</span>
+              <h2 id="paymentSectionHeading" class="checkout-heading">Payment Method</h2>
+            </div>
+          </div>
+
+          <p class="demo-disclaimer">
+            Academic demonstration only: No real money is charged, no payment gateway is contacted, and card/UPI inputs are never saved to LocalStorage.
+          </p>
+
+          <div class="payment-options-grid" role="radiogroup" aria-label="Select payment method">
+            <label class="payment-option-card" data-method="UPI">
+              <input type="radio" name="paymentMethod" value="UPI" class="sr-only" />
+              <span class="payment-title">UPI</span>
+              <span class="payment-sub">Demo UPI ID</span>
+            </label>
+
+            <label class="payment-option-card" data-method="Debit/Credit Card">
+              <input type="radio" name="paymentMethod" value="Debit/Credit Card" class="sr-only" />
+              <span class="payment-title">Debit / Credit Card</span>
+              <span class="payment-sub">Demo Card (Non-persistent)</span>
+            </label>
+
+            <label class="payment-option-card" data-method="Cash at Counter">
+              <input type="radio" name="paymentMethod" value="Cash at Counter" class="sr-only" />
+              <span class="payment-title">Cash at Counter</span>
+              <span class="payment-sub">Demo Counter Option</span>
+            </label>
+          </div>
+
+          <p id="paymentMethodError" class="error-text hidden" role="alert"></p>
+
+          <!-- UPI Fields -->
+          <div id="upiFieldsPanel" class="method-panel hidden">
+            <div class="field-group">
+              <label for="upiIdInput" class="field-label">
+                Demo UPI ID <span class="req-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="upiIdInput"
+                class="form-control"
+                placeholder="username@bank"
+                maxlength="64"
+                autocomplete="off"
+                aria-describedby="upiIdError"
+              />
+              <p id="upiIdError" class="error-text hidden" role="alert"></p>
+            </div>
+          </div>
+
+          <!-- Demo Card Fields -->
+          <div id="cardFieldsPanel" class="method-panel hidden">
+            <p class="demo-disclaimer">
+              Demo test card guidance: Enter sample test values only (for example, test number 4111222233334444). Card details are validated in memory and never stored in LocalStorage.
+            </p>
+            <div class="field-group">
+              <label for="cardHolderInput" class="field-label">
+                Cardholder Name <span class="req-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="cardHolderInput"
+                class="form-control"
+                placeholder="e.g., Aarav Sharma"
+                maxlength="80"
+                autocomplete="off"
+                aria-describedby="cardHolderError"
+              />
+              <p id="cardHolderError" class="error-text hidden" role="alert"></p>
+            </div>
+
+            <div class="field-row-3">
+              <div class="field-group">
+                <label for="cardNumberInput" class="field-label">
+                  Demo Card Number <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="cardNumberInput"
+                  class="form-control"
+                  placeholder="12-16 digits (e.g. 4111222233334444)"
+                  inputmode="numeric"
+                  maxlength="19"
+                  autocomplete="off"
+                  aria-describedby="cardNumberError"
+                />
+                <p id="cardNumberError" class="error-text hidden" role="alert"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="cardExpiryInput" class="field-label">
+                  Expiry (MM/YY) <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="cardExpiryInput"
+                  class="form-control"
+                  placeholder="MM/YY"
+                  maxlength="5"
+                  autocomplete="off"
+                  aria-describedby="cardExpiryError"
+                />
+                <p id="cardExpiryError" class="error-text hidden" role="alert"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="cardCvvInput" class="field-label">
+                  CVV <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="password"
+                  id="cardCvvInput"
+                  class="form-control"
+                  placeholder="3-4 digits"
+                  inputmode="numeric"
+                  maxlength="4"
+                  autocomplete="off"
+                  aria-describedby="cardCvvError"
+                />
+                <p id="cardCvvError" class="error-text hidden" role="alert"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cash at Counter Note -->
+          <div id="cashFieldsPanel" class="method-panel hidden">
+            <p class="demo-disclaimer">
+              Demonstration option only: Cash at Counter simulates an uncollected counter reservation in this frontend prototype and does not reserve a real cinema seat.
+            </p>
+          </div>
+
+          <div class="simulation-mode-row">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="simulateFailureCheckbox" />
+              <span>Simulate payment failure (for testing error handling and retry)</span>
+            </label>
+          </div>
+
+          <div id="paymentStatusBanner" class="payment-status hidden" role="status" aria-live="polite"></div>
+
+          <div class="checkout-submit-row">
+            <a href="seats.html" class="btn btn-secondary" id="backToSeatsBtn">Back to Seats</a>
+            <button type="button" id="payNowBtn" class="btn btn-primary pay-now-btn">
+              <span class="spinner hidden" id="paySpinner" aria-hidden="true"></span>
+              <span id="payNowLabel">Pay Now</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="checkout-summary-column" aria-label="Booking summary and price breakdown">
+        <div class="checkout-card summary-sticky">
+          <h2 class="checkout-heading">Booking Summary</h2>
+
+          <div class="summary-movie-block">
+            <img id="checkoutMoviePoster" src="" alt="" class="summary-poster" />
+            <div>
+              <h3 id="checkoutMovieTitle" class="summary-movie-title"></h3>
+              <p id="checkoutMovieMeta" class="summary-muted"></p>
+            </div>
+          </div>
+
+          <dl class="summary-meta-list">
+            <div class="summary-row">
+              <dt>Theatre</dt>
+              <dd id="checkoutTheatreName">—</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Date</dt>
+              <dd id="checkoutDateText">—</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Showtime</dt>
+              <dd id="checkoutShowtimeText">—</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Selected Seats</dt>
+              <dd id="checkoutSeatsList">—</dd>
+            </div>
+          </dl>
+
+          <div class="price-breakdown-box">
+            <h3 class="breakdown-title">Price Breakdown</h3>
+            <div id="checkoutPriceLines" class="breakdown-lines"></div>
+            <div class="breakdown-row">
+              <span>Convenience Fee</span>
+              <span>₹0</span>
+            </div>
+            <div class="breakdown-total-row">
+              <span>Total Payable</span>
+              <strong id="checkoutTotalAmount" class="total-amount-text">₹0</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script type="module" src="js/checkout.js"></script>
+</body>
+</html>

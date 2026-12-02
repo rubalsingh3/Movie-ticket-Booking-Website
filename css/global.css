@@ -473,16 +473,92 @@ select {
 }
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   .site-header,
   .site-footer,
   .filter-bar,
   .step-indicator,
+  .no-print,
+  .modal-backdrop,
   .btn {
     display: none !important;
   }
 
   body {
-    background: #ffffff;
-    color: #000000;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+  }
+
+  .container.main-content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .cinema-ticket {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid #1e293b !important;
+    box-shadow: none !important;
+    grid-template-columns: minmax(0, 1fr) 210px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ticket-main {
+    border-right: 2px dashed #64748b !important;
+    border-bottom: none !important;
+  }
+
+  .ticket-qr-stub {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+  }
+
+  .ticket-info-cell dd,
+  .ticket-movie-title,
+  .ticket-brand-name,
+  .qr-caption {
+    color: #0f172a !important;
+  }
+
+  .ticket-info-cell dt,
+  .ticket-movie-meta,
+  .ticket-footer-note,
+  .qr-sub-caption {
+    color: #475569 !important;
+  }
+}
+
+.brand-logo-img {
+  width: auto;
+  height: 36px;
+  max-width: 120px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  background-color: #05070c;
+  flex-shrink: 0;
+}
+
+.ticket-logo-img {
+  width: auto;
+  height: 34px;
+  max-width: 110px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  background-color: #05070c;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .brand-logo-img {
+    height: 30px;
+    max-width: 96px;
   }
 }

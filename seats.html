@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seat Selection (Day 3) — CinePulse</title>
+  <title>Select Seats — Silver Screen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -12,6 +12,7 @@
   />
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/seats.css" />
 </head>
 <body data-page="seats">
   <header class="site-header" id="siteHeader"></header>
@@ -19,52 +20,94 @@
   <main class="container main-content">
     <div id="stepBarMount"></div>
 
-    <section class="card placeholder-card" aria-labelledby="seatsPlaceholderTitle">
-      <span class="hero-badge">Scheduled for Day 3</span>
-      <h1 id="seatsPlaceholderTitle" class="section-title">Interactive Seat Selection</h1>
-      <p id="seatsStateSummary" class="placeholder-copy"></p>
-      <p class="notice-text">
-        The interactive cinema seating grid, seat categories, and dynamic price calculation will be built on Day 3.
+    <section id="seatGuardAlert" class="card error-card hidden" role="alert">
+      <h1 class="section-title">Incomplete Show Selection</h1>
+      <p id="seatGuardMessage" class="placeholder-copy">
+        Please select a movie, theatre, date, and showtime before choosing seats.
       </p>
       <div class="action-row">
-        <a href="movie.html" id="backToMovieLink" class="btn btn-secondary">Back to Showtimes</a>
-        <a href="index.html" class="btn btn-primary">Browse Movies</a>
+        <a href="movie.html" id="guardBackToMovieBtn" class="btn btn-primary">Select Showtime</a>
+        <a href="index.html" class="btn btn-secondary">Back to Movies</a>
       </div>
     </section>
+
+    <div id="seatSelectionWorkspace" class="hidden">
+      <section class="show-context-banner" aria-labelledby="seatPageTitle">
+        <div>
+          <span class="hero-badge">Step 2 • Interactive Seating</span>
+          <h1 id="seatPageTitle" class="section-title">Select Your Seats</h1>
+          <p id="showContextDetails" class="context-meta"></p>
+        </div>
+        <a href="movie.html" id="changeShowLink" class="btn btn-secondary">Change Show</a>
+      </section>
+
+      <section class="seat-legend-card" aria-label="Seat availability and category legend">
+        <div class="legend-group">
+          <span class="legend-item">
+            <span class="legend-swatch swatch-available" aria-hidden="true"></span>
+            Available
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch swatch-selected" aria-hidden="true"></span>
+            Selected
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch swatch-occupied" aria-hidden="true"></span>
+            Occupied
+          </span>
+        </div>
+        <div class="pricing-legend" id="categoryPricingLegend"></div>
+      </section>
+
+      <div id="seatFeedbackBanner" class="seat-feedback hidden" role="status" aria-live="polite"></div>
+
+      <section class="theatre-hall-card" aria-label="Cinema seating chart">
+        <div class="screen-indicator">
+          <div class="screen-beam" aria-hidden="true"></div>
+          <span class="screen-label">SCREEN THIS WAY</span>
+        </div>
+
+        <div class="seating-scroll-wrap">
+          <div id="seatingGrid" class="seating-grid" role="group" aria-label="Cinema seats"></div>
+        </div>
+
+        <p class="demo-note">
+          Simulated seat occupancy for demonstration only. Seats are stored per movie, theatre, date, and showtime in browser LocalStorage and cannot guarantee real-world reservations.
+        </p>
+      </section>
+
+      <section class="seat-summary-panel" aria-live="polite">
+        <div class="summary-main">
+          <div class="summary-grid">
+            <div class="summary-box">
+              <span class="summary-label">Selected Seats (<span id="selectedSeatCount">0</span>/6)</span>
+              <strong id="selectedSeatsDisplay">None</strong>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">Convenience Fee</span>
+              <strong>₹0</strong>
+            </div>
+            <div class="summary-box">
+              <span class="summary-label">Total Amount</span>
+              <strong id="totalPriceDisplay" class="total-amount-text">₹0</strong>
+            </div>
+          </div>
+
+          <div id="seatCategoryBreakdown" class="category-breakdown"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" id="clearSeatsBtn" class="btn btn-secondary">Clear Seats</button>
+          <button type="button" id="proceedToCheckoutBtn" class="btn btn-primary" disabled>
+            Continue to Checkout
+          </button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer" id="siteFooter"></footer>
 
-  <script type="module">
-    import {
-      renderNavbar,
-      renderStepIndicator,
-      renderFooter,
-      validateNavigationStep
-    } from "./js/navigation.js";
-    import { getBookingState } from "./js/state.js";
-    import { getMovieById, getTheatreById } from "./js/data.js";
-
-    renderNavbar("seats");
-    renderStepIndicator(2);
-    renderFooter();
-
-    const state = getBookingState();
-    const check = validateNavigationStep("seats", state);
-    const summaryEl = document.getElementById("seatsStateSummary");
-    const backLink = document.getElementById("backToMovieLink");
-
-    if (backLink && state.movieId) {
-      backLink.href = `movie.html?id=${encodeURIComponent(state.movieId)}`;
-    }
-
-    if (!check.allowed) {
-      summaryEl.textContent = `${check.reason} (Target step: ${check.redirectTo})`;
-    } else {
-      const movie = getMovieById(state.movieId);
-      const theatre = getTheatreById(state.theatreId);
-      summaryEl.textContent = `Confirmed show selection: ${movie?.title || state.movieId} at ${theatre?.name || state.theatreId} on ${state.date} (${state.showtime}).`;
-    }
-  </script>
+  <script type="module" src="js/seats.js"></script>
 </body>
 </html>
